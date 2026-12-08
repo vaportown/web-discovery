@@ -261,6 +261,29 @@ describe("web discovery foundations", () => {
     });
   });
 
+  test("links an off-site article author by url in metadata as in JSON-LD", () => {
+    const offSite = {
+      ...article,
+      authors: [
+        { kind: "Person", name: "Guest Writer", url: "https://writer.example" },
+        { kind: "Organization", name: "Example", path: "/guides" },
+      ],
+    } as const satisfies ArticleDiscovery;
+
+    const metadata = createArticleMetadata(site, offSite);
+    expect(metadata.authors).toEqual([
+      { name: "Guest Writer", url: "https://writer.example" },
+      { name: "Example", url: "https://example.com/guides" },
+    ]);
+    expect(metadata.openGraph).toMatchObject({
+      authors: ["https://writer.example", "https://example.com/guides"],
+    });
+    expect(articleJsonLd(site, offSite).author).toEqual([
+      { "@type": "Person", name: "Guest Writer", url: "https://writer.example" },
+      { "@type": "Organization", name: "Example", url: "https://example.com/guides" },
+    ]);
+  });
+
   test("rejects malformed article image records before emitting discovery data", () => {
     expect(() => createArticleMetadata(site, {
       ...article,
