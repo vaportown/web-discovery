@@ -388,23 +388,19 @@ export function createArticleMetadata(
 ): Metadata {
   const canonical = articleUrl(site, article);
   const images = representativeImageUrls(site.origin, article.image);
-  const authorUrls = article.authors?.flatMap((author) => (
-    author.path === undefined ? [] : [absoluteWebUrl(site.origin, author.path)]
+  const authors = article.authors?.map((author) => {
+    const url = author.url
+      ?? (author.path === undefined ? undefined : absoluteWebUrl(site.origin, author.path));
+    return { name: author.name, ...(url === undefined ? {} : { url }) };
+  });
+  const authorUrls = authors?.flatMap((author) => (
+    author.url === undefined ? [] : [author.url]
   ));
   return {
     title: article.title,
     description: article.description,
     alternates: { canonical },
-    ...(article.authors === undefined
-      ? {}
-      : {
-        authors: article.authors.map((author) => ({
-          name: author.name,
-          ...(author.path === undefined
-            ? {}
-            : { url: absoluteWebUrl(site.origin, author.path) }),
-        })),
-      }),
+    ...(authors === undefined ? {} : { authors }),
     ...(article.publisher === undefined
       ? {}
       : { publisher: article.publisher.name }),
